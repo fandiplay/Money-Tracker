@@ -1,5 +1,11 @@
 <!DOCTYPE html><html lang="id">
 <head>
+  <link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#7cff6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>AdvoGrow - Cash Tracker & Mood Journal</title><meta name="description" content="AdvoGrow adalah aplikasi untuk mencatat keuangan, mood harian, dan perkembangan diri dalam satu tempat.">
@@ -1342,28 +1348,31 @@
     .fab-btn { width: 54px; height: 54px; font-size: 22px; }
     .form-row { grid-template-columns: 1fr; }
   }
-</style></head><body><div class="download-popup-overlay" id="downloadPopupOverlay">
+</style></head><body>
+
+<div class="download-popup-overlay" id="installPopupOverlay">
   <div class="download-popup">
-    <button class="download-popup-close" onclick="closeDownloadPopup()">✕</button>
+    <button class="download-popup-close" onclick="closePwaInstallPopup()">✕</button>
     <div class="download-popup-icon">📲</div>
-    <div class="download-popup-title">Download Aplikasi GROW</div>
+    <div class="download-popup-title">Install Aplikasi AdvoGrow</div>
     <div class="download-popup-text">
-      Simpan aplikasi ini di perangkatmu agar lebih cepat diakses dan terasa seperti aplikasi asli.
+      Tambahkan ke layar utama supaya terasa seperti aplikasi asli dan lebih cepat dibuka.
     </div>
-    <a href="https://github.com/fandevid/grow/releases/download/v1/AdvoGrow.apk" target="_blank" class="download-popup-btn" onclick="handleDownloadClick()">
-      Download Sekarang
-    </a>
-    <button class="download-popup-secondary" onclick="closeDownloadPopup()">Nanti saja</button>
-    <label class="download-popup-check" for="downloadPopupPermanent">
-      <input type="checkbox" id="downloadPopupPermanent">
+    <button class="download-popup-btn" onclick="triggerPwaInstall()">Install Sekarang</button>
+    <button class="download-popup-secondary" onclick="closePwaInstallPopup()">Nanti saja</button>
+    <label class="download-popup-check" for="pwaInstallPermanent">
+      <input type="checkbox" id="pwaInstallPermanent">
       <span class="checkmark"></span>
       <span class="checktext">Jangan tampilkan lagi</span>
     </label>
   </div>
-</div><div class="status-bar">
+</div>
+  
+<div class="status-bar">
   <span id="statusTime">9:41</span>
   <span>● ● ▮▮▮</span>
-</div><div class="app-header">
+</div>
+  <div class="app-header">
   <div>
     <div class="app-title">Grow</div>
     <div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:800">Tumbuh setiap hari <i class="fa-solid fa-seedling"></i></div>
@@ -3077,5 +3086,80 @@ setInterval(() => {
     timeEl.textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
   }
 }, 10000);
-</script></body>
+</script>
+<script>
+let deferredPwaPrompt = null;
+const PWA_INSTALL_DISMISSED_KEY = 'grow_pwa_install_dismissed';
+
+function isPwaStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function showPwaInstallPopup() {
+  if (isPwaStandalone()) return;
+  if (localStorage.getItem(PWA_INSTALL_DISMISSED_KEY) === 'true') return;
+  const overlay = document.getElementById('installPopupOverlay');
+  if (overlay) overlay.classList.add('show');
+}
+
+function closePwaInstallPopup() {
+  const overlay = document.getElementById('installPopupOverlay');
+  const permanent = document.getElementById('pwaInstallPermanent');
+
+  if (permanent && permanent.checked) {
+    localStorage.setItem(PWA_INSTALL_DISMISSED_KEY, 'true');
+  }
+
+  if (overlay) overlay.classList.remove('show');
+}
+
+async function triggerPwaInstall() {
+  if (!deferredPwaPrompt) {
+    showToast('Install belum tersedia di browser ini');
+    return;
+  }
+
+  deferredPwaPrompt.prompt();
+  const choice = await deferredPwaPrompt.userChoice;
+
+  if (choice.outcome === 'accepted') {
+    showToast('✅ Aplikasi siap diinstal');
+  } else {
+    showToast('Install dibatalkan');
+  }
+
+  deferredPwaPrompt = null;
+  closePwaInstallPopup();
+}
+
+function registerPwaServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  navigator.serviceWorker.register('/sw.js').catch(err => {
+    console.log('SW gagal daftar:', err);
+  });
+}
+
+function initPwa() {
+  registerPwaServiceWorker();
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+
+    if (!isPwaStandalone() && localStorage.getItem(PWA_INSTALL_DISMISSED_KEY) !== 'true') {
+      setTimeout(showPwaInstallPopup, 300);
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPwaPrompt = null;
+    closePwaInstallPopup();
+    showToast('✅ PWA berhasil diinstal');
+  });
+}
+
+initPwa();
+</script>
+</body>
 </html>
