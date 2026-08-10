@@ -1,0 +1,3081 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AdvoGrow - Cash Tracker & Mood Journal</title><meta name="description" content="AdvoGrow adalah aplikasi untuk mencatat keuangan, mood harian, dan perkembangan diri dalam satu tempat.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://growth.home.kg"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><style>
+  :root {
+    --bg: #fff7d6;
+    --surface: #ffffff;
+    --surface2: #ffe66d;
+    --border: #111111;
+    --accent: #7cff6b;
+    --accent2: #65d9ff;
+    --accent3: #ffb84d;
+    --danger: #ff5c5c;
+    --purple: #c084fc;
+    --text: #111111;
+    --text2: #3d3d3d;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 5px 5px 0 #111111;
+    --shadow-sm: 3px 3px 0 #111111;
+    --heading-font: 'Space Grotesk', sans-serif;
+    --body-font: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  body.dark-mode {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #334155;
+    --border: #e2e8f0;
+    --accent: #22d3a0;
+    --accent2: #38bdf8;
+    --accent3: #fbbf24;
+    --danger: #f87171;
+    --purple: #a78bfa;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --shadow: 5px 5px 0 #e2e8f0;
+    --shadow-sm: 3px 3px 0 #e2e8f0;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--body-font);
+    background:
+      radial-gradient(circle at top left, var(--accent2) 0 120px, transparent 121px),
+      radial-gradient(circle at bottom right, var(--accent) 0 140px, transparent 141px),
+      linear-gradient(135deg, var(--bg), color-mix(in srgb, var(--accent3) 18%, var(--bg)));
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(17,17,17,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17,17,17,0.04) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  button, input, select, textarea {
+    font-family: var(--body-font);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .app-header {
+    padding: 4px 20px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .app-title {
+    font-family: var(--heading-font);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    color: var(--text);
+    text-shadow: 3px 3px 0 var(--accent2);
+  }
+
+  .header-date {
+    font-size: 12px;
+    color: var(--text2);
+    text-align: right;
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 16px 16px;
+  }
+
+  .sum-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sum-card::before {
+    content: '';
+    position: absolute;
+    right: -18px;
+    top: -18px;
+    width: 54px;
+    height: 54px;
+    border: 3px solid #111;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+  }
+
+  .sum-card.green { background: var(--accent); }
+  .sum-card.red { background: #ff8a8a; }
+  .sum-card.blue { background: var(--accent2); }
+  .sum-card.amber { background: #ffd166; }
+
+  .sum-label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 7px;
+    font-weight: 800;
+  }
+
+  .sum-value {
+    font-family: var(--heading-font);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .sum-change {
+    font-size: 11px;
+    margin-top: 5px;
+    color: var(--text2);
+    font-weight: 800;
+  }
+
+  .sum-change.up,
+  .item-amount.income { color: #047857; }
+
+  .sum-change.down,
+  .item-amount.expense { color: #b91c1c; }
+
+  .tab-bar {
+    display: flex;
+    padding: 0 16px;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: var(--radius-sm);
+    border: 3px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--accent2);
+  }
+
+  .tab-btn:active,
+  .period-btn:active,
+  .type-btn:active,
+  .btn-submit:active,
+  .ghost-btn:active,
+  .mini-btn:active,
+  .profile-btn:active,
+  .delete-btn:active,
+  .mood-opt:active,
+  .fab-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 #111;
+  }
+
+  .tab-content {
+    display: none;
+    padding: 0 16px;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .chart-card,
+  .form-card,
+  .list-card,
+  .goal-card,
+  .auth-card,
+  .sync-card,
+  .download-popup,
+  .loading-box,
+  .profile-popup {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .chart-card,
+  .form-card,
+  .goal-card {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .chart-title,
+  .form-title,
+  .list-header,
+  .profile-title,
+  .loading-title,
+  .download-popup-title {
+    font-family: var(--heading-font);
+    font-weight: 800;
+  }
+
+  .chart-title,
+  .form-title,
+  .list-header {
+    font-size: 15px;
+  }
+
+  .chart-period {
+    display: flex;
+    gap: 6px;
+  }
+
+  .period-btn {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 3px solid #111;
+    background: #fff;
+    color: #111;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .period-btn.active {
+    background: var(--accent);
+  }
+
+  canvas {
+    width: 100% !important;
+  }
+
+  .form-title {
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 800;
+  }
+
+  input,
+  select,
+  textarea {
+    background: #fffdf2;
+    border: 3px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    width: 100%;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    background: #ffffff;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 #111;
+  }
+
+  textarea {
+    resize: none;
+    height: 82px;
+  }
+
+  select option {
+    background: #fff;
+    color: #111;
+  }
+
+  .type-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .type-btn,
+  .btn-submit,
+  .ghost-btn,
+  .mini-btn,
+  .profile-btn,
+  .delete-btn,
+  .mood-opt,
+  .download-popup-secondary,
+  .download-popup-btn {
+    border: 3px solid #111;
+    box-shadow: var(--shadow-sm);
+    color: #111;
+    font-weight: 800;
+  }
+
+  .type-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-size: 13px;
+    transition: all 0.15s ease;
+  }
+
+  .type-btn.income.active {
+    background: var(--accent);
+  }
+
+  .type-btn.expense.active {
+    background: var(--danger);
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    font-family: var(--heading-font);
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    margin-top: 6px;
+  }
+
+  .voice-box {
+    background: #fef3c7;
+    border: 3px dashed #111;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin: 10px 0 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .voice-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .voice-hint {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+    font-weight: 700;
+  }
+
+  .voice-result {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text);
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    min-height: 34px;
+    font-weight: 700;
+  }
+
+  .fa-solid,
+  .fa-regular,
+  .fa-brands {
+    line-height: 1;
+  }
+
+  .icon-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 6px;
+  }
+
+  .ghost-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .ghost-btn.voice {
+    background: var(--accent2);
+  }
+
+  .ghost-btn.journal-voice {
+    background: var(--purple);
+  }
+
+  .list-card {
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .list-header {
+    padding: 14px 16px 10px;
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .list-count {
+    font-family: var(--body-font);
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 800;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 3px solid var(--border);
+    gap: 12px;
+    animation: slideIn 0.25s ease;
+  }
+
+  .list-item:last-child {
+    border-bottom: none;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 3px solid #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .item-icon.income {
+    background: var(--accent);
+  }
+
+  .item-icon.expense {
+    background: #ff8a8a;
+  }
+
+  .item-icon.journal {
+    background: var(--accent2);
+  }
+
+  .item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-name {
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-meta {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-weight: 700;
+  }
+
+  .item-amount {
+    font-family: var(--heading-font);
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .delete-btn {
+    background: #fff;
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .delete-btn:hover {
+    background: var(--danger);
+  }
+
+  .journal-item {
+    padding: 14px 16px;
+    border-bottom: 3px solid var(--border);
+    animation: slideIn 0.25s ease;
+  }
+
+  .journal-item:last-child {
+    border-bottom: none;
+  }
+
+  .journal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .journal-mood {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mood-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #111;
+  }
+
+  .mood-label,
+  .journal-date {
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 800;
+  }
+
+  .journal-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .journal-body {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+
+  .mood-picker {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .mood-opt {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+    font-size: 18px;
+    transition: all 0.15s ease;
+  }
+
+  .mood-opt.selected {
+    background: var(--accent2);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text2);
+    font-weight: 700;
+  }
+
+  .empty-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+
+  .empty-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 20px);
+    max-width: 398px;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto 1fr;
+    align-items: end;
+    gap: 8px;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #ffffff;
+    border: 3px solid #111;
+    border-radius: 26px;
+    box-shadow: 6px 6px 0 #111;
+    z-index: 90;
+  }
+
+  .nav-item {
+    position: relative;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px 6px;
+    border: none;
+    border-radius: 18px;
+    background: transparent;
+    color: var(--text2);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    transition: all 0.15s ease;
+  }
+
+  .nav-icon-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 14px;
+    border: 3px solid #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .nav-item.active .nav-icon-wrap {
+    background: var(--accent2);
+  }
+
+  .nav-item.active .nav-label {
+    color: #111;
+  }
+
+  .nav-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .nav-fab {
+    position: relative;
+    width: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .fab-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 20px;
+    background: var(--accent);
+    border: 3px solid #111;
+    box-shadow: 5px 5px 0 #111;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    color: #111;
+    margin-top: -34px;
+    font-weight: 800;
+  }
+
+  .fab-label {
+    font-size: 10px;
+    color: var(--text2);
+    font-weight: 800;
+  }
+
+  .bottom-spacer {
+    height: 112px;
+  }
+
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 6px;
+    font-weight: 800;
+  }
+
+  .progress-bar {
+    height: 12px;
+    border-radius: 999px;
+    background: #fff;
+    border: 3px solid #111;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #111;
+    border: 3px solid #111;
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: all 0.25s ease;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 4px 4px 0 var(--accent2);
+    font-weight: 800;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: var(--accent);
+    color: #111;
+    font-weight: 800;
+    border: 3px solid #111;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .auth-card,
+  .sync-card {
+    padding: 16px;
+    margin: 0 16px 16px;
+  }
+
+  .auth-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .auth-subtitle,
+  .auth-status,
+  .download-popup-text,
+  .loading-text {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+    font-weight: 700;
+  }
+
+  .mini-btn {
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .auth-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    background: var(--accent2);
+    border: 3px solid #111;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+  }
+
+  .auth-user strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .auth-user span {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 800;
+  }
+
+  .sync-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .sync-box {
+    padding: 10px;
+    border-radius: 14px;
+    background: #fffdf2;
+    border: 3px solid var(--border);
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .sync-box .num {
+    font-family: var(--heading-font);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .sync-box .lbl {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-weight: 800;
+  }
+
+  .app-shell.locked .summary-row,
+  .app-shell.locked .tab-bar,
+  .app-shell.locked .tab-content,
+  .app-shell.locked .bottom-nav {
+    display: none !important;
+  }
+
+  .loading-overlay,
+  .profile-overlay,
+  .download-popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17,17,17,0.42);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .loading-overlay.show,
+  .profile-overlay.show,
+  .download-popup-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .loading-overlay,
+  .download-popup-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .loading-box {
+    width: 100%;
+    max-width: 320px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .loader-ring {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 6px solid #111;
+    border-top-color: var(--accent);
+    border-right-color: var(--accent2);
+    animation: spinGrow 0.85s linear infinite;
+  }
+
+  @keyframes spinGrow {
+    to { transform: rotate(360deg); }
+  }
+
+  #txList,
+  #jList {
+    max-height: 380px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--text);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .profile-overlay {
+    z-index: 250;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .profile-popup {
+    width: 100%;
+    max-width: 430px;
+    border-radius: 24px 24px 18px 18px;
+    overflow: hidden;
+    transform: translateY(20px);
+    transition: 0.25s ease;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .profile-overlay.show .profile-popup {
+    transform: translateY(0);
+  }
+
+  .profile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 10px;
+    border-bottom: 3px solid var(--border);
+  }
+
+  .profile-close,
+  .download-popup-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 3px solid #111;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 2px 2px 0 #111;
+    font-weight: 800;
+  }
+
+  .profile-body {
+    padding: 14px 16px 16px;
+  }
+
+  .profile-section {
+    margin-bottom: 14px;
+  }
+
+  .profile-hidden-main {
+    display: none !important;
+  }
+
+  .download-popup-overlay {
+    z-index: 500;
+  }
+
+  .download-popup {
+    width: 100%;
+    max-width: 340px;
+    padding: 22px 18px 18px;
+    text-align: center;
+    position: relative;
+  }
+
+  .download-popup-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+
+  .download-popup-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+  }
+
+  .download-popup-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .download-popup-text {
+    margin-bottom: 16px;
+  }
+
+  .download-popup-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #111;
+    text-decoration: none;
+    font-family: var(--heading-font);
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .download-popup-secondary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    background: #fff;
+    font-size: 13px;
+  }
+
+  .download-popup-check {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    user-select: none;
+    width: 100%;
+    font-weight: 800;
+  }
+
+  .download-popup-check input {
+    display: none;
+  }
+
+  .download-popup-check .checkmark {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 3px solid #111;
+    background: #fff;
+    position: relative;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .download-popup-check input:checked + .checkmark {
+    background: var(--accent);
+  }
+
+  .download-popup-check input:checked + .checkmark::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #111;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+  }
+
+  body.dark-mode input,
+  body.dark-mode select,
+  body.dark-mode textarea,
+  body.dark-mode .tab-btn,
+  body.dark-mode .ghost-btn,
+  body.dark-mode .mini-btn,
+  body.dark-mode .profile-btn,
+  body.dark-mode .delete-btn,
+  body.dark-mode .mood-opt,
+  body.dark-mode .download-popup-secondary,
+  body.dark-mode .nav-icon-wrap,
+  body.dark-mode .sync-box,
+  body.dark-mode .voice-result {
+    background: #0f172a;
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  body.dark-mode input::placeholder,
+  body.dark-mode textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  body.dark-mode .sum-card.green,
+  body.dark-mode .type-btn.income.active,
+  body.dark-mode .btn-submit,
+  body.dark-mode .download-popup-btn,
+  body.dark-mode .fab-btn,
+  body.dark-mode .progress-fill {
+    background: var(--accent);
+    color: #042f2e;
+  }
+
+  body.dark-mode .sum-card.red,
+  body.dark-mode .type-btn.expense.active {
+    background: var(--danger);
+    color: #450a0a;
+  }
+
+  body.dark-mode .sum-card.blue,
+  body.dark-mode .tab-btn.active,
+  body.dark-mode .nav-item.active .nav-icon-wrap,
+  body.dark-mode .ghost-btn.voice {
+    background: var(--accent2);
+    color: #0c4a6e;
+  }
+
+  body.dark-mode .sum-card.amber,
+  body.dark-mode .voice-box {
+    background: var(--accent3);
+    color: #1c1917;
+  }
+
+  body.dark-mode .ghost-btn.journal-voice {
+    background: var(--purple);
+    color: #1e1b4b;
+  }
+
+  body.dark-mode .bottom-nav,
+  body.dark-mode .download-popup,
+  body.dark-mode .profile-popup,
+  body.dark-mode .loading-box,
+  body.dark-mode .chart-card,
+  body.dark-mode .form-card,
+  body.dark-mode .list-card,
+  body.dark-mode .goal-card,
+  body.dark-mode .auth-card,
+  body.dark-mode .sync-card {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  body.dark-mode .item-icon.income {
+    background: var(--accent);
+    color: #042f2e;
+  }
+
+  body.dark-mode .item-icon.expense {
+    background: var(--danger);
+    color: #450a0a;
+  }
+
+  body.dark-mode .item-icon.journal {
+    background: var(--accent2);
+    color: #0c4a6e;
+  }
+
+  body.dark-mode .item-amount.income,
+  body.dark-mode .sum-change.up {
+    color: #6ee7b7;
+  }
+
+  body.dark-mode .item-amount.expense,
+  body.dark-mode .sum-change.down {
+    color: #fca5a5;
+  }
+
+  body.dark-mode .toast {
+    background: #f1f5f9;
+    color: #0f172a;
+    box-shadow: 4px 4px 0 var(--accent2);
+    border-color: #e2e8f0;
+  }
+
+  body.dark-mode .chip {
+    background: var(--accent2);
+    color: #0c4a6e;
+  }
+
+  body.dark-mode .download-popup-check .checkmark {
+    background: #0f172a;
+  }
+
+  body.dark-mode .download-popup-check input:checked + .checkmark {
+    background: var(--accent);
+  }
+
+  body.dark-mode,
+  body.dark-mode div,
+  body.dark-mode span,
+  body.dark-mode label,
+  body.dark-mode p,
+  body.dark-mode strong,
+  body.dark-mode .form-title,
+  body.dark-mode .chart-title,
+  body.dark-mode .list-header,
+  body.dark-mode .profile-title,
+  body.dark-mode .download-popup-title,
+  body.dark-mode .loading-title,
+  body.dark-mode .journal-title,
+  body.dark-mode .item-name,
+  body.dark-mode .sum-value,
+  body.dark-mode .sum-label,
+  body.dark-mode .voice-result {
+    color: var(--text);
+  }
+
+  body.dark-mode .sum-change,
+  body.dark-mode .item-meta,
+  body.dark-mode .journal-body,
+  body.dark-mode .journal-date,
+  body.dark-mode .mood-label,
+  body.dark-mode .auth-status,
+  body.dark-mode .auth-subtitle,
+  body.dark-mode .download-popup-text,
+  body.dark-mode .loading-text,
+  body.dark-mode label,
+  body.dark-mode .fab-label,
+  body.dark-mode .voice-hint,
+  body.dark-mode .empty-state,
+  body.dark-mode .list-count {
+    color: var(--text2);
+  }
+
+  body.dark-mode .sum-card.green .sum-label,
+  body.dark-mode .sum-card.green .sum-value,
+  body.dark-mode .sum-card.green .sum-change,
+  body.dark-mode .sum-card.blue .sum-label,
+  body.dark-mode .sum-card.blue .sum-value,
+  body.dark-mode .sum-card.blue .sum-change,
+  body.dark-mode .sum-card.amber .sum-label,
+  body.dark-mode .sum-card.amber .sum-value,
+  body.dark-mode .sum-card.amber .sum-change,
+  body.dark-mode .voice-box,
+  body.dark-mode .voice-box .voice-hint,
+  body.dark-mode .btn-submit,
+  body.dark-mode .fab-btn,
+  body.dark-mode .download-popup-btn {
+    color: #1c1917;
+  }
+
+  @media (max-width: 360px) {
+    .summary-row { gap: 8px; }
+    .sum-card { padding: 12px; }
+    .sum-value { font-size: 17px; }
+    .bottom-nav {
+      width: calc(100% - 14px);
+      gap: 4px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+    .nav-item { min-height: 58px; font-size: 9px; }
+    .nav-icon-wrap { width: 33px; height: 33px; }
+    .fab-btn { width: 54px; height: 54px; font-size: 22px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style></head><body><div class="download-popup-overlay" id="downloadPopupOverlay">
+  <div class="download-popup">
+    <button class="download-popup-close" onclick="closeDownloadPopup()">✕</button>
+    <div class="download-popup-icon">📲</div>
+    <div class="download-popup-title">Download Aplikasi GROW</div>
+    <div class="download-popup-text">
+      Simpan aplikasi ini di perangkatmu agar lebih cepat diakses dan terasa seperti aplikasi asli.
+    </div>
+    <a href="https://github.com/fandevid/grow/releases/download/v1/AdvoGrow.apk" target="_blank" class="download-popup-btn" onclick="handleDownloadClick()">
+      Download Sekarang
+    </a>
+    <button class="download-popup-secondary" onclick="closeDownloadPopup()">Nanti saja</button>
+    <label class="download-popup-check" for="downloadPopupPermanent">
+      <input type="checkbox" id="downloadPopupPermanent">
+      <span class="checkmark"></span>
+      <span class="checktext">Jangan tampilkan lagi</span>
+    </label>
+  </div>
+</div><div class="status-bar">
+  <span id="statusTime">9:41</span>
+  <span>● ● ▮▮▮</span>
+</div><div class="app-header">
+  <div>
+    <div class="app-title">Grow</div>
+    <div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:800">Tumbuh setiap hari <i class="fa-solid fa-seedling"></i></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="header-date" id="headerDate"></div>
+    <button class="profile-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Ganti tema"><i class="fa-solid fa-moon"></i></button>
+    <button class="profile-btn" onclick="toggleProfilePopup(true)"><i class="fa-solid fa-user"></i></button>
+  </div>
+</div><div class="app-shell locked" id="appShell">
+  <div id="authSyncMain">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div>
+          <div class="form-title" style="margin-bottom:0"><i class="fa-solid fa-lock"></i> Login Email Firebase</div>
+          <div class="auth-subtitle">Masuk untuk menyimpan transaksi, jurnal, target, dan riwayat data ke cloud.</div>
+        </div>
+        <span class="chip" id="authChip">Guest</span>
+      </div><div id="authGuestView">
+    <div class="auth-status">Mode saat ini: data masih lokal di perangkat. Login supaya history bisa dimuat otomatis dari Firebase.</div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Email</label>
+      <input type="email" id="authEmail" placeholder="nama@email.com">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Password</label>
+      <input type="password" id="authPassword" placeholder="minimal 6 karakter">
+    </div>
+    <button class="btn-submit" id="authSubmitBtn" onclick="handleEmailAuth()">LOGIN EMAIL</button>
+    <button class="ghost-btn" onclick="toggleAuthMode()" id="authToggleBtn">Belum punya akun? Daftar</button>
+    <button class="ghost-btn" onclick="continueAsGuest()">MASUK TANPA LOGIN</button>
+  </div>
+
+  <div id="authUserView" style="display:none">
+    <div class="auth-user">
+      <div>
+        <strong id="authUserName">Pengguna aktif</strong>
+        <span id="authUserEmail">-</span>
+      </div>
+      <button class="mini-btn" onclick="logoutUser()">Keluar</button>
+    </div>
+    <div class="auth-status">Semua perubahan akan disimpan ke Firebase dan history akan dimuat saat login lagi.</div>
+  </div>
+</div>
+
+<div class="sync-card">
+  <div class="form-title" style="margin-bottom:6px"><i class="fa-solid fa-cloud"></i> Status Sinkronisasi</div>
+  <div class="auth-status" id="syncStatus">Belum login. Data masih tersimpan di local browser.</div>
+  <div class="sync-grid">
+    <div class="sync-box">
+      <div class="num" id="syncTxCount">0</div>
+      <div class="lbl">Transaksi</div>
+    </div>
+    <div class="sync-box">
+      <div class="num" id="syncJournalCount">0</div>
+      <div class="lbl">Jurnal</div>
+    </div>
+    <div class="sync-box">
+      <div class="num" id="syncGoalValue">0</div>
+      <div class="lbl">Target</div>
+    </div>
+  </div>
+</div>
+
+  </div>  <div class="summary-row" id="summaryCards">
+    <div class="sum-card green">
+      <div class="sum-label">Total Pemasukan</div>
+      <div class="sum-value" id="totalIncome">Rp 0</div>
+      <div class="sum-change up" id="incomeCount">0 transaksi</div>
+    </div>
+    <div class="sum-card red">
+      <div class="sum-label">Total Pengeluaran</div>
+      <div class="sum-value" id="totalExpense">Rp 0</div>
+      <div class="sum-change down" id="expenseCount">0 transaksi</div>
+    </div>
+    <div class="sum-card blue">
+      <div class="sum-label">Keuntungan Bersih</div>
+      <div class="sum-value" id="netProfit">Rp 0</div>
+      <div class="sum-change" id="profitStatus">—</div>
+    </div>
+    <div class="sum-card amber">
+      <div class="sum-label">Jurnal Ditulis</div>
+      <div class="sum-value" id="journalCount">0</div>
+      <div class="sum-change">entri</div>
+    </div>
+  </div>  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('keuangan', this)"><i class="fa-solid fa-wallet icon-inline"></i>Keuangan</button>
+    <button class="tab-btn" onclick="switchTab('diagram', this)"><i class="fa-solid fa-chart-pie icon-inline"></i>Diagram</button>
+    <button class="tab-btn" onclick="switchTab('jurnal', this)"><i class="fa-solid fa-book icon-inline"></i>Jurnal</button>
+  </div>  <div class="tab-content active" id="tab-keuangan">
+    <div class="form-card">
+      <div class="form-title"><i class="fa-solid fa-plus"></i> Tambah Transaksi</div>
+      <div class="type-toggle">
+        <button class="type-btn income active" id="btnIncome" onclick="setType('income')"><i class="fa-solid fa-arrow-trend-up"></i> Pemasukan</button>
+        <button class="type-btn expense" id="btnExpense" onclick="setType('expense')"><i class="fa-solid fa-arrow-trend-down"></i> Pengeluaran</button>
+      </div><div class="voice-box">
+    <div class="voice-actions">
+      <button class="ghost-btn voice" onclick="startVoiceEntry()"><i class="fa-solid fa-microphone"></i> Speak Entry</button>
+      <button class="ghost-btn" onclick="clearTransactionForm()"><i class="fa-solid fa-broom"></i> Bersihkan</button>
+    </div>
+    <button class="ghost-btn" onclick="toggleAutoVoiceAdd()" id="autoVoiceBtn" style="margin-bottom:9px">
+      <i class="fa-solid fa-bolt"></i> Tambah Otomatis: OFF
+    </button>
+    <div class="voice-hint">
+      Contoh: <b>pengeluaran makan 25000 kategori operasional</b><br>
+      Atau: <b>pemasukan penjualan 150000 kategori penjualan</b>
+    </div>
+    <div class="voice-result" id="voiceResult">Hasil suara akan muncul di sini.</div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Nama / Keterangan</label>
+      <input type="text" id="txName" placeholder="contoh: Penjualan">
+    </div>
+    <div class="form-group">
+      <label>Nominal (Rp)</label>
+      <input type="number" id="txAmount" placeholder="0">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Kategori</label>
+      <select id="txCategory">
+        <option value="Lainnya">Lainnya</option>
+        <option value="Jasa">Jasa</option>
+        <option value="Investasi">Investasi</option>
+        <option value="Operasional">Operasional</option>
+        <option value="Gaji">Gaji</option>
+        <option value="Penjualan">Penjualan</option>
+        <option value="Makan">Makan</option>
+        <option value="Transportasi">Transportasi</option>
+        <option value="Pendidikan">Pendidikan</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Tanggal & Waktu</label>
+      <input type="datetime-local" id="txDateTime">
+    </div>
+  </div>
+  <button class="btn-submit" onclick="addTransaction()">SIMPAN TRANSAKSI</button>
+</div>
+
+<div class="list-card">
+  <div class="list-header">
+    Riwayat Transaksi
+    <span class="list-count" id="txListCount">0 data</span>
+  </div>
+  <div id="txList">
+    <div class="empty-state">
+      <div class="empty-icon">💸</div>
+      <div class="empty-text">Belum ada transaksi.<br>Tambah yang pertama!</div>
+    </div>
+  </div>
+</div>
+
+<div class="goal-card">
+  <div class="form-title" style="margin-bottom:10px"><i class="fa-solid fa-bullseye"></i> Target Keuntungan Bulan Ini</div>
+  <div class="form-row" style="margin-bottom:10px">
+    <div class="form-group full">
+      <label>Target (Rp)</label>
+      <input type="number" id="goalInput" placeholder="masukkan target" oninput="updateGoal()">
+    </div>
+  </div>
+  <div class="progress-row">
+    <span>Progress</span>
+    <span id="goalPct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="goalFill" style="width:0%"></div>
+  </div>
+  <div style="font-size:12px;color:var(--text2);font-weight:800" id="goalStatus">Belum ada target</div>
+</div>
+
+<div class="bottom-spacer"></div>
+
+  </div>  <div class="tab-content" id="tab-diagram">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title"><i class="fa-solid fa-chart-line"></i> Kumulatif Keuntungan</div>
+        <div class="chart-period">
+          <button class="period-btn active" onclick="setPeriod('7',this)">7H</button>
+          <button class="period-btn" onclick="setPeriod('30',this)">30H</button>
+          <button class="period-btn" onclick="setPeriod('all',this)">All</button>
+        </div>
+      </div>
+      <canvas id="cumulativeChart" height="180"></canvas>
+    </div><div class="chart-card">
+  <div class="chart-header">
+    <div class="chart-title"><i class="fa-solid fa-scale-balanced"></i> Pemasukan vs Pengeluaran</div>
+  </div>
+  <canvas id="barChart" height="180"></canvas>
+</div>
+
+<div class="chart-card">
+  <div class="chart-header">
+    <div class="chart-title"><i class="fa-solid fa-chart-pie"></i> Distribusi Kategori</div>
+  </div>
+  <canvas id="donutChart" height="200"></canvas>
+</div>
+
+<div class="chart-card">
+  <div class="chart-header">
+    <div class="chart-title"><i class="fa-solid fa-face-smile"></i> Mood Jurnal</div>
+  </div>
+  <canvas id="journalMoodChart" height="190"></canvas>
+</div>
+
+<div class="bottom-spacer"></div>
+
+  </div>  <div class="tab-content" id="tab-jurnal">
+    <div class="form-card">
+      <div class="form-title"><i class="fa-solid fa-pen-nib"></i> Tulis Jurnal Hari Ini</div>
+      <div style="margin-bottom:8px">
+        <label style="display:block;margin-bottom:6px">Suasana Hati</label>
+        <div class="mood-picker" id="moodPicker">
+          <button class="mood-opt selected" data-mood="😊" onclick="selectMood(this)">😊</button>
+          <button class="mood-opt" data-mood="🔥" onclick="selectMood(this)">🔥</button>
+          <button class="mood-opt" data-mood="😐" onclick="selectMood(this)">😐</button>
+          <button class="mood-opt" data-mood="😓" onclick="selectMood(this)">😓</button>
+          <button class="mood-opt" data-mood="💪" onclick="selectMood(this)">💪</button>
+        </div>
+      </div><div class="voice-box">
+    <div class="voice-actions">
+      <button class="ghost-btn journal-voice" onclick="startJournalVoice()"><i class="fa-solid fa-microphone-lines"></i> Voice Jurnal</button>
+      <button class="ghost-btn" onclick="clearJournalForm()"><i class="fa-solid fa-broom"></i> Bersihkan</button>
+    </div>
+    <div class="voice-hint">
+      Contoh: <b>judul hari produktif isi hari ini saya menyelesaikan banyak tugas tag refleksi</b>
+    </div>
+    <div class="voice-result" id="journalVoiceResult">Hasil suara jurnal akan muncul di sini.</div>
+  </div>
+
+  <div class="form-group" style="margin-bottom:10px">
+    <label>Judul</label>
+    <input type="text" id="jTitle" placeholder="Judul refleksi hari ini...">
+  </div>
+  <div class="form-group" style="margin-bottom:10px">
+    <label>Isi Jurnal</label>
+    <textarea id="jBody" placeholder="Ceritakan perjalananmu hari ini..."></textarea>
+  </div>
+  <div class="form-row" style="margin-bottom:10px">
+    <div class="form-group">
+      <label>Tag</label>
+      <input type="text" id="jTag" placeholder="bisnis, refleksi...">
+    </div>
+    <div class="form-group">
+      <label>Tanggal & Waktu</label>
+      <input type="datetime-local" id="jDateTime">
+    </div>
+  </div>
+  <button class="btn-submit" onclick="addJournal()">SIMPAN JURNAL</button>
+</div>
+
+<div class="list-card">
+  <div class="list-header">
+    Entri Jurnal
+    <span class="list-count" id="jListCount">0 entri</span>
+  </div>
+  <div id="jList">
+    <div class="empty-state">
+      <div class="empty-icon">📖</div>
+      <div class="empty-text">Belum ada jurnal.<br>Mulai refleksi pertamamu!</div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-spacer"></div>
+
+  </div>  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-keuangan" onclick="switchNav('keuangan')">
+      <span class="nav-icon-wrap"><span class="nav-icon"><i class="fa-solid fa-wallet"></i></span></span>
+      <span class="nav-label">Keuangan</span>
+    </button><button class="nav-item" id="nav-diagram" onclick="switchNav('diagram')">
+  <span class="nav-icon-wrap"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span></span>
+  <span class="nav-label">Diagram</span>
+</button>
+
+<div class="nav-fab">
+  <button class="fab-btn" onclick="switchNav('keuangan');showFormFocus()"><i class="fa-solid fa-plus"></i></button>
+  <span class="fab-label">Tambah</span>
+</div>
+
+<button class="nav-item" id="nav-jurnal" onclick="switchNav('jurnal')">
+  <span class="nav-icon-wrap"><span class="nav-icon"><i class="fa-solid fa-book-open"></i></span></span>
+  <span class="nav-label">Jurnal</span>
+</button>
+
+  </div>  <div class="toast" id="toast"></div>  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-box">
+      <div class="loader-ring"></div>
+      <div class="loading-title">Memuat data...</div>
+      <div class="loading-text" id="loadingText">Menyiapkan aplikasi dan membaca riwayatmu.</div>
+    </div>
+  </div>  <div class="profile-overlay" id="profileOverlay" onclick="handleProfileOverlay(event)">
+    <div class="profile-popup">
+      <div class="profile-head">
+        <div class="profile-title"><i class="fa-solid fa-user-gear"></i> Profile & Sinkronisasi</div>
+        <button class="profile-close" onclick="toggleProfilePopup(false)">✕</button>
+      </div><div class="profile-body">
+    <div class="profile-section">
+      <div class="auth-card" style="margin:0 0 14px 0">
+        <div class="auth-top">
+          <div>
+            <div class="form-title" style="margin-bottom:0"><i class="fa-solid fa-user"></i> Akun GROW</div>
+            <div class="auth-subtitle">Kelola akun email dan lihat status penyimpanan cloud.</div>
+          </div>
+          <span class="chip" id="authChipPopup">Guest</span>
+        </div>
+
+        <div id="authPopupGuestView">
+          <div class="auth-status">Kamu masih mode guest. Login dulu supaya data tersimpan ke Firebase.</div>
+          <div class="form-group" style="margin-bottom:10px">
+            <label>Email</label>
+            <input type="email" id="authEmailPopup" placeholder="nama@email.com">
+          </div>
+          <div class="form-group" style="margin-bottom:10px">
+            <label>Password</label>
+            <input type="password" id="authPasswordPopup" placeholder="minimal 6 karakter">
+          </div>
+          <button class="btn-submit" id="authSubmitBtnPopup" onclick="handleEmailAuth(true)">LOGIN EMAIL</button>
+          <button class="ghost-btn" onclick="toggleAuthMode(true)" id="authToggleBtnPopup">Belum punya akun? Daftar</button>
+          <button class="ghost-btn" onclick="continueAsGuest();toggleProfilePopup(false)">MASUK TANPA LOGIN</button>
+        </div>
+
+        <div id="authPopupUserView" style="display:none">
+          <div class="auth-user">
+            <div>
+              <strong id="authUserNamePopup">Pengguna aktif</strong>
+              <span id="authUserEmailPopup">-</span>
+            </div>
+            <button class="mini-btn" onclick="logoutUser()">Keluar</button>
+          </div>
+          <div class="auth-status">Akun aktif. Data transaksi, jurnal, dan target akan tersimpan ke cloud.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="sync-card" style="margin:0">
+        <div class="form-title" style="margin-bottom:6px"><i class="fa-solid fa-cloud"></i> Status Sinkronisasi</div>
+        <div class="auth-status" id="syncStatusPopup">Belum login. Data masih lokal di browser.</div>
+        <div class="sync-grid">
+          <div class="sync-box">
+            <div class="num" id="syncTxCountPopup">0</div>
+            <div class="lbl">Transaksi</div>
+          </div>
+          <div class="sync-box">
+            <div class="num" id="syncJournalCountPopup">0</div>
+            <div class="lbl">Jurnal</div>
+          </div>
+          <div class="sync-box">
+            <div class="num" id="syncGoalValuePopup">0</div>
+            <div class="lbl">Target</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div><script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script><script>
+// ======= FIREBASE CONFIG =======
+const firebaseConfig = {
+  apiKey: "AIzaSyCL_zC2U6ZfBloAkLuyoTMGAvxX1TlISuw",
+  authDomain: "growthkand.firebaseapp.com",
+  projectId: "growthkand",
+  storageBucket: "growthkand.firebasestorage.app",
+  messagingSenderId: "59067173610",
+  appId: "1:59067173610:web:7e8c18e7d162f9a627a593",
+  measurementId: "G-Y7R6MCNGPK"
+};
+
+let firebaseReady = false;
+let auth = null;
+let db = null;
+
+if (firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId) {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  firebaseReady = true;
+}
+
+// ======= STATE =======
+let transactions = JSON.parse(localStorage.getItem('grow_tx') || '[]');
+let journals = JSON.parse(localStorage.getItem('grow_jn') || '[]');
+let goalValue = parseFloat(localStorage.getItem('grow_goal') || '0');
+let selectedType = 'income';
+let selectedMood = '😊';
+let activePeriod = '7';
+let charts = {};
+let authMode = 'login';
+let currentUser = null;
+let isSyncing = false;
+let txVisibleCount = 10;
+let journalVisibleCount = 6;
+let voiceRecognition = null;
+let autoAddVoiceEntry = JSON.parse(localStorage.getItem('grow_auto_voice_add') || 'false');
+
+const TX_LOAD_STEP = 10;
+const JOURNAL_LOAD_STEP = 6;
+
+function loadMoreTransactions() {
+  txVisibleCount += TX_LOAD_STEP;
+  renderAll();
+}
+
+function loadMoreJournals() {
+  journalVisibleCount += JOURNAL_LOAD_STEP;
+  renderAll();
+}
+
+function resetVisibleCounts() {
+  txVisibleCount = 10;
+  journalVisibleCount = 6;
+}
+
+// ======= INIT =======
+function init() {
+  applySavedTheme();
+  updateAutoVoiceButton();
+  const now = new Date();
+  document.getElementById('statusTime').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+  document.getElementById('headerDate').innerHTML =
+    now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}).replace(',',' ') + '<br>' + now.getFullYear();
+
+  setDefaultDateTimes();
+  document.getElementById('goalInput').value = goalValue || '';
+
+  renderAll();
+  renderCharts();
+  renderSyncInfo();
+  setupAuthObserver();
+
+  if (!firebaseReady) {
+    setLoading(false);
+    updateAuthUI(null);
+    setSyncStatus('Firebase belum dikonfigurasi. Data disimpan lokal browser.');
+  }
+
+  // Popup download dihapus — tidak muncul otomatis
+}
+
+function setDefaultDateTimes() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const defaultDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+
+  document.getElementById('txDateTime').value = defaultDateTime;
+  document.getElementById('jDateTime').value = defaultDateTime;
+}
+
+function setupAuthObserver() {
+  if (!firebaseReady) return;
+
+  setLoading(true, 'Mengecek sesi login dan history cloud...');
+
+  auth.onAuthStateChanged(async (user) => {
+    currentUser = user;
+    updateAuthUI(user);
+
+    if (!user) {
+      setLoading(false);
+      unlockApp(false);
+      renderSyncInfo();
+      return;
+    }
+
+    try {
+      setLoading(true, 'Mengambil riwayat transaksi, jurnal, dan target dari cloud...');
+      await loadUserData(user.uid);
+      unlockApp(true);
+      showToast('☁️ History berhasil dimuat');
+    } catch (err) {
+      console.error(err);
+      if (err.code === 'permission-denied') {
+        showToast('🚫 Rules Firestore menolak akses');
+        setSyncStatus('Akses cloud ditolak oleh Firestore Rules.');
+      } else {
+        showToast('⚠️ Gagal memuat history cloud');
+        setSyncStatus('Gagal memuat history cloud.');
+      }
+    } finally {
+      setLoading(false);
+      renderAll();
+      renderCharts();
+      renderSyncInfo();
+    }
+  });
+}
+
+// ======= THEME FEATURE =======
+function applySavedTheme() {
+  const savedTheme = localStorage.getItem('grow_theme') || 'light';
+  const isDark = savedTheme === 'dark';
+  document.body.classList.toggle('dark-mode', isDark);
+  updateThemeButton(isDark);
+}
+
+function toggleTheme() {
+  const isDark = !document.body.classList.contains('dark-mode');
+  document.body.classList.toggle('dark-mode', isDark);
+  localStorage.setItem('grow_theme', isDark ? 'dark' : 'light');
+  updateThemeButton(isDark);
+  renderCharts();
+  showToast(isDark ? '🌙 Dark mode aktif' : '☀️ Light mode aktif');
+}
+
+function updateThemeButton(isDark) {
+  const btn = document.getElementById('themeToggleBtn');
+  if (!btn) return;
+  btn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+  btn.title = isDark ? 'Aktifkan light mode' : 'Aktifkan dark mode';
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+
+// ======= VOICE FEATURE =======
+function getSpeechRecognition() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition;
+}
+
+function startVoiceEntry() {
+  const SpeechRecognition = getSpeechRecognition();
+
+  if (!SpeechRecognition) {
+    showToast('⚠️ Gunakan Chrome untuk voice input');
+    return;
+  }
+
+  if (voiceRecognition) {
+    voiceRecognition.abort();
+  }
+
+  voiceRecognition = new SpeechRecognition();
+  voiceRecognition.lang = 'id-ID';
+  voiceRecognition.continuous = false;
+  voiceRecognition.interimResults = false;
+
+  document.getElementById('voiceResult').textContent = '🎙 Mendengarkan...';
+  showToast('🎙 Silakan bicara');
+
+  voiceRecognition.start();
+
+  voiceRecognition.onresult = function(event) {
+    const text = event.results[0][0].transcript.toLowerCase();
+    document.getElementById('voiceResult').textContent = text;
+    parseVoiceEntry(text);
+  };
+
+  voiceRecognition.onerror = function() {
+    document.getElementById('voiceResult').textContent = 'Suara gagal terbaca. Coba ulangi lebih jelas.';
+    showToast('⚠️ Suara tidak terbaca');
+  };
+
+  voiceRecognition.onend = function() {
+    voiceRecognition = null;
+  };
+}
+
+function parseVoiceEntry(text) {
+  let type = 'expense';
+
+  const incomeWords = ['pemasukan', 'masuk', 'income', 'penjualan', 'gaji', 'untung', 'profit', 'terima'];
+  const expenseWords = ['pengeluaran', 'keluar', 'expense', 'bayar', 'beli', 'belanja', 'biaya'];
+
+  if (incomeWords.some(word => text.includes(word))) type = 'income';
+  if (expenseWords.some(word => text.includes(word))) type = 'expense';
+
+  setType(type);
+
+  const amount = extractAmount(text);
+  const category = extractCategory(text);
+  const name = extractTransactionName(text, amount, category, type);
+
+  document.getElementById('txName').value = name;
+  document.getElementById('txAmount').value = amount || '';
+  document.getElementById('txCategory').value = category;
+
+  if (!amount) {
+    showToast('⚠️ Nominal belum terbaca');
+    return;
+  }
+
+  if (autoAddVoiceEntry) {
+    addTransaction();
+    showToast('⚡ Transaksi otomatis disimpan');
+  } else {
+    showToast('✅ Data suara masuk ke form');
+  }
+}
+
+function extractAmount(text) {
+  let cleaned = text
+    .replace(/ribu/g, '000')
+    .replace(/rb/g, '000')
+    .replace(/juta/g, '000000')
+    .replace(/jt/g, '000000');
+
+  const numberMatch = cleaned.match(/\d[\d\.\,]*/g);
+  if (!numberMatch) return '';
+
+  let raw = numberMatch[numberMatch.length - 1];
+  raw = raw.replace(/[^\d]/g, '');
+
+  return raw;
+}
+
+function extractCategory(text) {
+  const categories = ['Jasa', 'Investasi', 'Operasional', 'Gaji', 'Penjualan', 'Makan', 'Transportasi', 'Pendidikan', 'Lainnya'];
+
+  for (const cat of categories) {
+    if (text.includes(cat.toLowerCase())) return cat;
+  }
+
+  if (text.includes('makan') || text.includes('minum') || text.includes('kopi')) return 'Makan';
+  if (text.includes('ojek') || text.includes('bensin') || text.includes('transport')) return 'Transportasi';
+  if (text.includes('sekolah') || text.includes('kuliah') || text.includes('buku')) return 'Pendidikan';
+  if (text.includes('jualan') || text.includes('produk')) return 'Penjualan';
+
+  return 'Lainnya';
+}
+
+function extractTransactionName(text, amount, category, type) {
+  let name = text;
+
+  const removeWords = [
+    'pemasukan','pengeluaran','masuk','keluar','income','expense','bayar','beli','belanja',
+    'kategori','sebesar','senilai','rupiah','rp','ribu','rb','juta','jt', category.toLowerCase()
+  ];
+
+  removeWords.forEach(word => {
+    name = name.replaceAll(word, '');
+  });
+
+  if (amount) {
+    name = name.replaceAll(amount, '');
+  }
+
+  name = name.replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
+
+  if (!name) {
+    return type === 'income' ? 'Pemasukan suara' : 'Pengeluaran suara';
+  }
+
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+function startJournalVoice() {
+  const SpeechRecognition = getSpeechRecognition();
+
+  if (!SpeechRecognition) {
+    showToast('⚠️ Gunakan Chrome untuk voice input');
+    return;
+  }
+
+  if (voiceRecognition) {
+    voiceRecognition.abort();
+  }
+
+  voiceRecognition = new SpeechRecognition();
+  voiceRecognition.lang = 'id-ID';
+  voiceRecognition.continuous = false;
+  voiceRecognition.interimResults = false;
+
+  document.getElementById('journalVoiceResult').textContent = '🎙 Mendengarkan jurnal...';
+  showToast('🎙 Silakan bicara jurnal');
+
+  voiceRecognition.start();
+
+  voiceRecognition.onresult = function(event) {
+    const text = event.results[0][0].transcript;
+    document.getElementById('journalVoiceResult').textContent = text;
+    parseJournalVoice(text);
+  };
+
+  voiceRecognition.onerror = function() {
+    document.getElementById('journalVoiceResult').textContent = 'Suara gagal terbaca. Coba ulangi lebih jelas.';
+    showToast('⚠️ Suara tidak terbaca');
+  };
+
+  voiceRecognition.onend = function() {
+    voiceRecognition = null;
+  };
+}
+
+function parseJournalVoice(text) {
+  const lower = text.toLowerCase();
+  let title = '';
+  let body = text;
+  let tag = '';
+
+  if (lower.includes('judul') && lower.includes('isi')) {
+    const titleStart = lower.indexOf('judul') + 5;
+    const bodyStart = lower.indexOf('isi');
+    title = text.slice(titleStart, bodyStart).trim();
+    body = text.slice(bodyStart + 3).trim();
+  }
+
+  if (body.toLowerCase().includes('tag')) {
+    const tagIndex = body.toLowerCase().lastIndexOf('tag');
+    tag = body.slice(tagIndex + 3).trim().replace(/\s+/g, '-');
+    body = body.slice(0, tagIndex).trim();
+  }
+
+  if (!title) {
+    title = 'Jurnal Suara';
+  }
+
+  document.getElementById('jTitle').value = title.charAt(0).toUpperCase() + title.slice(1);
+  document.getElementById('jBody').value = body;
+  document.getElementById('jTag').value = tag;
+
+  showToast('✅ Jurnal suara berhasil dibaca');
+}
+
+function toggleAutoVoiceAdd() {
+  autoAddVoiceEntry = !autoAddVoiceEntry;
+  localStorage.setItem('grow_auto_voice_add', JSON.stringify(autoAddVoiceEntry));
+  updateAutoVoiceButton();
+  showToast(autoAddVoiceEntry ? '⚡ Tambah otomatis aktif' : '✋ Tambah otomatis nonaktif');
+}
+
+function updateAutoVoiceButton() {
+  const btn = document.getElementById('autoVoiceBtn');
+  if (!btn) return;
+  btn.innerHTML = autoAddVoiceEntry ? '<i class="fa-solid fa-bolt"></i> Tambah Otomatis: ON' : '<i class="fa-solid fa-bolt"></i> Tambah Otomatis: OFF';
+  btn.style.background = autoAddVoiceEntry ? 'var(--accent)' : '#fff';
+}
+
+function clearTransactionForm() {
+  document.getElementById('txName').value = '';
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txCategory').value = 'Lainnya';
+  document.getElementById('voiceResult').textContent = 'Hasil suara akan muncul di sini.';
+}
+
+function clearJournalForm() {
+  document.getElementById('jTitle').value = '';
+  document.getElementById('jBody').value = '';
+  document.getElementById('jTag').value = '';
+  document.getElementById('journalVoiceResult').textContent = 'Hasil suara jurnal akan muncul di sini.';
+}
+
+function speakBack(message) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = 'id-ID';
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  window.speechSynthesis.speak(utterance);
+}
+
+// ======= UTILS =======
+function fmtRp(n) {
+  n = Number(n || 0);
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setLoading(show, text = 'Menyiapkan aplikasi dan membaca riwayatmu.') {
+  const overlay = document.getElementById('loadingOverlay');
+  const textEl = document.getElementById('loadingText');
+  if (textEl) textEl.textContent = text;
+  if (overlay) overlay.classList.toggle('show', show);
+}
+
+function saveDataLocal() {
+  localStorage.setItem('grow_tx', JSON.stringify(transactions));
+  localStorage.setItem('grow_jn', JSON.stringify(journals));
+  localStorage.setItem('grow_goal', String(goalValue || 0));
+}
+
+function saveData() {
+  saveDataLocal();
+  queueCloudSync();
+}
+
+function unlockApp(isUnlocked) {
+  document.getElementById('appShell').classList.toggle('locked', !isUnlocked);
+}
+
+function continueAsGuest() {
+  unlockApp(true);
+  updateAuthUI(null);
+  renderSyncInfo();
+  showToast('✅ Masuk mode guest');
+}
+
+function setSyncStatus(text) {
+  const main = document.getElementById('syncStatus');
+  const popup = document.getElementById('syncStatusPopup');
+  if (main) main.textContent = text;
+  if (popup) popup.textContent = text;
+}
+
+function renderSyncInfo() {
+  const txCount = transactions.length;
+  const journalCount = journals.length;
+  const goalCount = goalValue ? '1' : '0';
+
+  setText('syncTxCount', txCount);
+  setText('syncJournalCount', journalCount);
+  setText('syncGoalValue', goalCount);
+  setText('syncTxCountPopup', txCount);
+  setText('syncJournalCountPopup', journalCount);
+  setText('syncGoalValuePopup', goalCount);
+
+  const chipText = !firebaseReady ? 'Config?' : (!currentUser ? 'Guest' : 'Cloud');
+  setText('authChip', chipText);
+  setText('authChipPopup', chipText);
+
+  if (!firebaseReady) {
+    setSyncStatus('Firebase belum diisi. Riwayat hanya tersimpan lokal sampai config dimasukkan.');
+    return;
+  }
+
+  if (!currentUser) {
+    setSyncStatus('Belum login. Data masih lokal di browser/perangkat ini.');
+    return;
+  }
+
+  setSyncStatus(isSyncing ? 'Sedang sinkronisasi ke Firebase...' : 'Sinkronisasi aktif. Data tersimpan aman di Firebase.');
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+// ======= AUTH =======
+function toggleAuthMode() {
+  authMode = authMode === 'login' ? 'register' : 'login';
+
+  const submitText = authMode === 'login' ? 'LOGIN EMAIL' : 'DAFTAR EMAIL';
+  const toggleText = authMode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Login';
+
+  setText('authSubmitBtn', submitText);
+  setText('authToggleBtn', toggleText);
+  setText('authSubmitBtnPopup', submitText);
+  setText('authToggleBtnPopup', toggleText);
+}
+
+async function handleEmailAuth(fromPopup = false) {
+  if (!firebaseReady) {
+    showToast('⚠️ Isi firebaseConfig dulu');
+    return;
+  }
+
+  const email = fromPopup
+    ? document.getElementById('authEmailPopup').value.trim()
+    : document.getElementById('authEmail').value.trim();
+
+  const password = fromPopup
+    ? document.getElementById('authPasswordPopup').value.trim()
+    : document.getElementById('authPassword').value.trim();
+
+  if (!email || !password) {
+    showToast('⚠️ Email dan password wajib diisi');
+    return;
+  }
+
+  if (password.length < 6) {
+    showToast('⚠️ Password minimal 6 karakter');
+    return;
+  }
+
+  try {
+    setLoading(true, authMode === 'login' ? 'Mencoba login ke Firebase...' : 'Membuat akun baru...');
+    if (authMode === 'login') {
+      await auth.signInWithEmailAndPassword(email, password);
+      showToast('✅ Login berhasil');
+    } else {
+      await auth.createUserWithEmailAndPassword(email, password);
+      showToast('✅ Akun berhasil dibuat');
+    }
+    toggleProfilePopup(false);
+  } catch (err) {
+    console.error(err);
+    showToast(mapAuthError(err.code));
+    setLoading(false);
+  }
+}
+
+async function logoutUser() {
+  if (!firebaseReady || !auth) return;
+  await auth.signOut();
+  unlockApp(false);
+  renderSyncInfo();
+  showToast('👋 Berhasil logout');
+}
+
+function updateAuthUI(user) {
+  const guest = document.getElementById('authGuestView');
+  const userView = document.getElementById('authUserView');
+  const popupGuest = document.getElementById('authPopupGuestView');
+  const popupUser = document.getElementById('authPopupUserView');
+  const mainWrap = document.getElementById('authSyncMain');
+
+  if (!user) {
+    if (guest) guest.style.display = 'block';
+    if (userView) userView.style.display = 'none';
+    if (popupGuest) popupGuest.style.display = 'block';
+    if (popupUser) popupUser.style.display = 'none';
+    if (mainWrap) mainWrap.classList.remove('profile-hidden-main');
+
+    setText('authUserName', 'Pengguna aktif');
+    setText('authUserEmail', '-');
+    setText('authUserNamePopup', 'Pengguna aktif');
+    setText('authUserEmailPopup', '-');
+    return;
+  }
+
+  if (guest) guest.style.display = 'none';
+  if (userView) userView.style.display = 'block';
+  if (popupGuest) popupGuest.style.display = 'none';
+  if (popupUser) popupUser.style.display = 'block';
+  if (mainWrap) mainWrap.classList.add('profile-hidden-main');
+
+  setText('authUserName', user.displayName || 'Akun GROW');
+  setText('authUserEmail', user.email || '-');
+  setText('authUserNamePopup', user.displayName || 'Akun GROW');
+  setText('authUserEmailPopup', user.email || '-');
+}
+
+function mapAuthError(code) {
+  const mapper = {
+    'auth/email-already-in-use': '⚠️ Email sudah dipakai',
+    'auth/invalid-email': '⚠️ Format email tidak valid',
+    'auth/invalid-credential': '⚠️ Email atau password salah',
+    'auth/user-not-found': '⚠️ Akun tidak ditemukan',
+    'auth/wrong-password': '⚠️ Password salah',
+    'auth/weak-password': '⚠️ Password terlalu lemah',
+    'auth/network-request-failed': '⚠️ Koneksi internet bermasalah'
+  };
+  return mapper[code] || '⚠️ Terjadi kesalahan saat autentikasi';
+}
+
+// ======= FIRESTORE =======
+async function loadUserData(uid) {
+  const profileRef = db.collection('grow_users').doc(uid);
+
+  const [profileSnap, txSnap, journalSnap] = await Promise.all([
+    profileRef.get(),
+    profileRef.collection('transactions').orderBy('createdAt', 'desc').get(),
+    profileRef.collection('journals').orderBy('createdAt', 'desc').get()
+  ]);
+
+  const remoteTx = txSnap.docs.map(doc => {
+    const data = doc.data();
+    return {
+      id: Number(doc.id),
+      ...data,
+      amount: Number(data.amount || 0),
+      createdAt: normalizeCreatedAt(data.createdAt, doc.id)
+    };
+  });
+
+  const remoteJournals = journalSnap.docs.map(doc => {
+    const data = doc.data();
+    return {
+      id: Number(doc.id),
+      ...data,
+      createdAt: normalizeCreatedAt(data.createdAt, doc.id)
+    };
+  });
+
+  const hasRemoteData = remoteTx.length || remoteJournals.length || profileSnap.exists;
+  const hasLocalData = transactions.length || journals.length || goalValue;
+
+  if (!hasRemoteData && hasLocalData) {
+    await syncAllToCloud(uid);
+    return;
+  }
+
+  transactions = remoteTx.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  journals = remoteJournals.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  goalValue = profileSnap.exists ? Number(profileSnap.data().goalValue || 0) : 0;
+
+  document.getElementById('goalInput').value = goalValue || '';
+  resetVisibleCounts();
+  saveDataLocal();
+}
+
+function normalizeCreatedAt(value, fallbackId) {
+  if (!value) return Number(fallbackId) || Date.now();
+  if (typeof value === 'number') return value;
+  if (value && typeof value.toMillis === 'function') return value.toMillis();
+  if (value.seconds) return Number(value.seconds) * 1000;
+
+  const parsed = new Date(value).getTime();
+  if (!Number.isNaN(parsed)) return parsed;
+
+  return Number(fallbackId) || Date.now();
+}
+
+async function syncAllToCloud(uid) {
+  isSyncing = true;
+  renderSyncInfo();
+
+  try {
+    const profileRef = db.collection('grow_users').doc(uid);
+    const batch = db.batch();
+
+    batch.set(profileRef, {
+      email: currentUser?.email || '',
+      goalValue: Number(goalValue || 0),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    transactions.forEach(item => {
+      const ref = profileRef.collection('transactions').doc(String(item.id));
+      batch.set(ref, {
+        ...item,
+        amount: Number(item.amount || 0),
+        createdAt: Number(item.createdAt || item.id || Date.now())
+      }, { merge: true });
+    });
+
+    journals.forEach(item => {
+      const ref = profileRef.collection('journals').doc(String(item.id));
+      batch.set(ref, {
+        ...item,
+        createdAt: Number(item.createdAt || item.id || Date.now())
+      }, { merge: true });
+    });
+
+    await batch.commit();
+  } catch (err) {
+    console.error(err);
+    if (err.code === 'permission-denied') {
+      showToast('🚫 Firestore ditolak: periksa Rules');
+      setSyncStatus('Akses Firestore ditolak. Cek Firestore Rules untuk path grow_users/{uid}.');
+    } else {
+      showToast('⚠️ Gagal upload data awal');
+      setSyncStatus('Gagal upload data awal ke cloud.');
+    }
+  } finally {
+    isSyncing = false;
+    renderSyncInfo();
+  }
+}
+
+async function queueCloudSync() {
+  if (!firebaseReady || !currentUser || !db || isSyncing) {
+    renderSyncInfo();
+    return;
+  }
+
+  isSyncing = true;
+  renderSyncInfo();
+
+  try {
+    const uid = currentUser.uid;
+    const profileRef = db.collection('grow_users').doc(uid);
+    const batch = db.batch();
+
+    batch.set(profileRef, {
+      email: currentUser.email || '',
+      goalValue: Number(goalValue || 0),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    const [txSnapshot, journalSnapshot] = await Promise.all([
+      profileRef.collection('transactions').get(),
+      profileRef.collection('journals').get()
+    ]);
+
+    const txIdSet = new Set(transactions.map(item => String(item.id)));
+    txSnapshot.forEach(doc => {
+      if (!txIdSet.has(doc.id)) batch.delete(doc.ref);
+    });
+
+    const journalIdSet = new Set(journals.map(item => String(item.id)));
+    journalSnapshot.forEach(doc => {
+      if (!journalIdSet.has(doc.id)) batch.delete(doc.ref);
+    });
+
+    transactions.forEach(item => {
+      const ref = profileRef.collection('transactions').doc(String(item.id));
+      batch.set(ref, {
+        ...item,
+        amount: Number(item.amount || 0),
+        createdAt: Number(item.createdAt || item.id || Date.now())
+      }, { merge: true });
+    });
+
+    journals.forEach(item => {
+      const ref = profileRef.collection('journals').doc(String(item.id));
+      batch.set(ref, {
+        ...item,
+        createdAt: Number(item.createdAt || item.id || Date.now())
+      }, { merge: true });
+    });
+
+    await batch.commit();
+  } catch (err) {
+    console.error(err);
+    if (err.code === 'permission-denied') {
+      showToast('🚫 Firestore ditolak: periksa Rules');
+      setSyncStatus('Akses Firestore ditolak. Cek Firestore Rules.');
+    } else {
+      showToast('⚠️ Gagal sinkron ke cloud');
+      setSyncStatus('Sinkronisasi gagal. Coba lagi.');
+    }
+  } finally {
+    isSyncing = false;
+    renderSyncInfo();
+  }
+}
+
+// ======= TAB / NAV =======
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'diagram') setTimeout(renderCharts, 50);
+}
+
+function switchNav(tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + tab)?.classList.add('active');
+
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabs = ['keuangan','diagram','jurnal'];
+  const idx = tabs.indexOf(tab);
+
+  switchTab(tab, tabBtns[idx] || null);
+}
+
+function showFormFocus() {
+  document.getElementById('txName').focus();
+}
+
+// ======= TRANSACTIONS =======
+function setType(type) {
+  selectedType = type;
+  document.getElementById('btnIncome').classList.toggle('active', type === 'income');
+  document.getElementById('btnExpense').classList.toggle('active', type === 'expense');
+}
+
+function addTransaction() {
+  const name = document.getElementById('txName').value.trim();
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  const cat = document.getElementById('txCategory').value;
+  const dateTime = document.getElementById('txDateTime').value;
+
+  if (!name || !amount || !dateTime) {
+    showToast('Lengkapi semua field');
+    speakBack('Lengkapi semua field terlebih dahulu');
+    return;
+  }
+
+  const savedType = selectedType;
+
+  transactions.unshift({
+    id: Date.now(),
+    createdAt: Date.now(),
+    name,
+    amount,
+    type: selectedType,
+    cat,
+    dateTime
+  });
+
+  txVisibleCount = Math.max(10, txVisibleCount);
+  saveData();
+  clearTransactionForm();
+  renderAll();
+  renderCharts();
+
+  if (savedType === 'income') {
+    showToast('Pemasukan berhasil ditambahkan');
+    speakBack('Pemasukan berhasil ditambahkan');
+  } else {
+    showToast('Pengeluaran berhasil ditambahkan');
+    speakBack('Pengeluaran berhasil ditambahkan');
+  }
+}
+
+function deleteTransaction(id) {
+  const item = transactions.find(t => t.id === id);
+  if (!item) return;
+
+  const msg = `Hapus transaksi "${item.name}" (${fmtRp(Number(item.amount || 0))})?`;
+  if (!confirm(msg)) return;
+
+  transactions = transactions.filter(t => t.id !== id);
+  if (txVisibleCount > transactions.length) {
+    txVisibleCount = Math.max(10, transactions.length);
+  }
+  saveData();
+  renderAll();
+  renderCharts();
+  showToast('🗑 Transaksi dihapus');
+}
+
+function addJournal() {
+  const title = document.getElementById('jTitle').value.trim();
+  const body = document.getElementById('jBody').value.trim();
+  const tag = document.getElementById('jTag').value.trim();
+  const dateTime = document.getElementById('jDateTime').value;
+
+  if (!title || !body) {
+    showToast('Judul dan isi wajib diisi');
+    speakBack('Judul dan isi jurnal wajib diisi');
+    return;
+  }
+
+  journals.unshift({
+    id: Date.now(),
+    createdAt: Date.now(),
+    title,
+    body,
+    tag,
+    dateTime,
+    mood: selectedMood
+  });
+
+  journalVisibleCount = Math.max(6, journalVisibleCount);
+  saveData();
+  clearJournalForm();
+  renderAll();
+  renderCharts();
+  showToast('Jurnal berhasil disimpan');
+  speakBack('Jurnal berhasil disimpan');
+}
+
+function deleteJournal(id) {
+  const item = journals.find(j => j.id === id);
+  if (!item) return;
+
+  const msg = `Hapus jurnal "${item.title}"?`;
+  if (!confirm(msg)) return;
+
+  journals = journals.filter(j => j.id !== id);
+  if (journalVisibleCount > journals.length) {
+    journalVisibleCount = Math.max(6, journals.length);
+  }
+  saveData();
+  renderAll();
+  renderCharts();
+  showToast('🗑 Jurnal dihapus');
+}
+
+function selectMood(btn) {
+  document.querySelectorAll('.mood-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = btn.dataset.mood;
+}
+
+// ======= RENDER =======
+function renderAll() {
+  const income = transactions.filter(t => t.type === 'income').reduce((a,t) => a + Number(t.amount || 0), 0);
+  const expense = transactions.filter(t => t.type === 'expense').reduce((a,t) => a + Number(t.amount || 0), 0);
+  const net = income - expense;
+
+  setText('totalIncome', fmtRp(income));
+  setText('totalExpense', fmtRp(expense));
+  setText('netProfit', fmtRp(net));
+  setText('incomeCount', transactions.filter(t => t.type === 'income').length + ' transaksi');
+  setText('expenseCount', transactions.filter(t => t.type === 'expense').length + ' transaksi');
+  setText('journalCount', journals.length);
+
+  const pEl = document.getElementById('profitStatus');
+  if (net > 0) { pEl.textContent = '▲ Untung'; pEl.className = 'sum-change up'; }
+  else if (net < 0) { pEl.textContent = '▼ Rugi'; pEl.className = 'sum-change down'; }
+  else { pEl.textContent = '— Impas'; pEl.className = 'sum-change'; }
+
+  renderTransactionList();
+  renderJournalList();
+
+  document.getElementById('goalInput').value = goalValue || '';
+  updateGoal(false);
+  renderSyncInfo();
+}
+
+function renderTransactionList() {
+  const txEl = document.getElementById('txList');
+  setText('txListCount', transactions.length + ' data');
+
+  if (!transactions.length) {
+    txEl.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">💸</div>
+        <div class="empty-text">Belum ada transaksi.<br>Tambah yang pertama!</div>
+      </div>`;
+    return;
+  }
+
+  const visibleTx = transactions.slice(0, txVisibleCount);
+
+  txEl.innerHTML = `
+    ${visibleTx.map(t => {
+      const displayDateTime = formatDisplayDateTime(t.dateTime || t.date);
+      return `
+        <div class="list-item">
+          <div class="item-icon ${t.type}">${t.type === 'income' ? '💵' : '💸'}</div>
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(t.name)}</div>
+            <div class="item-meta">${escapeHtml(t.cat || 'Lainnya')} · ${displayDateTime}</div>
+          </div>
+          <div class="item-amount ${t.type}">${t.type === 'income' ? '+' : '-'}${fmtRp(Number(t.amount || 0))}</div>
+          <button class="delete-btn" onclick="deleteTransaction(${t.id})">✕</button>
+        </div>
+      `;
+    }).join('')}
+
+    ${transactions.length > txVisibleCount ? `
+      <div style="padding:14px 16px;border-top:3px solid var(--border)">
+        <button class="ghost-btn" onclick="loadMoreTransactions()">
+          Muat lagi (${transactions.length - txVisibleCount} sisa)
+        </button>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderJournalList() {
+  const jEl = document.getElementById('jList');
+  setText('jListCount', journals.length + ' entri');
+
+  if (!journals.length) {
+    jEl.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📖</div>
+        <div class="empty-text">Belum ada jurnal.<br>Mulai refleksi pertamamu!</div>
+      </div>`;
+    return;
+  }
+
+  const moodColor = {
+    '😊':'#7cff6b',
+    '🔥':'#ff5c5c',
+    '😐':'#94a3b8',
+    '😓':'#ffb84d',
+    '💪':'#65d9ff'
+  };
+
+  const visibleJournals = journals.slice(0, journalVisibleCount);
+
+  jEl.innerHTML = `
+    ${visibleJournals.map(j => {
+      const displayDateTime = formatDisplayDateTime(j.dateTime || j.date, true);
+      return `
+        <div class="journal-item">
+          <div class="journal-top">
+            <div class="journal-mood">
+              <div class="mood-dot" style="background:${moodColor[j.mood] || '#94a3b8'}"></div>
+              <span class="mood-label">${j.mood || '😊'} ${j.tag ? '· #' + escapeHtml(j.tag) : ''}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="journal-date">${displayDateTime}</span>
+              <button class="delete-btn" onclick="deleteJournal(${j.id})">✕</button>
+            </div>
+          </div>
+          <div class="journal-title">${escapeHtml(j.title)}</div>
+          <div class="journal-body">${escapeHtml(j.body)}</div>
+        </div>
+      `;
+    }).join('')}
+
+    ${journals.length > journalVisibleCount ? `
+      <div style="padding:14px 16px;border-top:3px solid var(--border)">
+        <button class="ghost-btn" onclick="loadMoreJournals()">
+          Muat lagi (${journals.length - journalVisibleCount} sisa)
+        </button>
+      </div>
+    ` : ''}
+  `;
+}
+
+function formatDisplayDateTime(value, withYear = false) {
+  if (!value) return '-';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '-';
+
+  const dateOptions = withYear
+    ? {day:'numeric', month:'short', year:'numeric'}
+    : {day:'numeric', month:'short'};
+
+  return d.toLocaleDateString('id-ID', dateOptions) + ' ' +
+    d.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+}
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function updateGoal(shouldSave = true) {
+  goalValue = parseFloat(document.getElementById('goalInput').value) || 0;
+  const net = transactions.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount || 0),0)
+            - transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount || 0),0);
+
+  if (!goalValue) {
+    document.getElementById('goalFill').style.width = '0%';
+    setText('goalPct', '0%');
+    setText('goalStatus', 'Belum ada target');
+  } else {
+    const pct = Math.min(100, Math.max(0, (net / goalValue) * 100));
+    document.getElementById('goalFill').style.width = pct + '%';
+    setText('goalPct', pct.toFixed(1) + '%');
+    setText('goalStatus', pct >= 100 ? '🎉 Target tercapai!' : `Butuh ${fmtRp(Math.max(0, goalValue - net))} lagi`);
+  }
+
+  if (shouldSave) saveData();
+}
+
+// ======= CHARTS =======
+function setPeriod(p, btn) {
+  activePeriod = p;
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCharts();
+}
+
+function getFilteredTx() {
+  if (activePeriod === 'all') return [...transactions];
+  const days = parseInt(activePeriod);
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  return transactions.filter(t => {
+    const dateStr = t.dateTime || t.date;
+    return dateStr && new Date(dateStr) >= cutoff;
+  });
+}
+
+function renderCharts() {
+  if (typeof Chart === 'undefined') return;
+  renderCumulative();
+  renderBar();
+  renderDonut();
+  renderJournalMood();
+}
+
+function destroyChart(id) {
+  if (charts[id]) {
+    charts[id].destroy();
+    delete charts[id];
+  }
+}
+
+if (typeof Chart !== 'undefined') {
+  Chart.defaults.color = cssVar('--text');
+  Chart.defaults.font.family = 'Plus Jakarta Sans';
+  Chart.defaults.font.weight = '700';
+}
+
+function renderCumulative() {
+  const canvas = document.getElementById('cumulativeChart');
+  if (!canvas) return;
+
+  destroyChart('cumulative');
+  const tx = getFilteredTx().reverse();
+  const dateMap = {};
+
+  tx.forEach(t => {
+    const dateStr = t.dateTime || t.date;
+    if (!dateStr) return;
+    const dayKey = dateStr.slice(0, 10);
+    if (!dateMap[dayKey]) dateMap[dayKey] = { income: 0, expense: 0 };
+    if (t.type === 'income') dateMap[dayKey].income += Number(t.amount || 0);
+    else dateMap[dayKey].expense += Number(t.amount || 0);
+  });
+
+  const dates = Object.keys(dateMap).sort();
+  let cum = 0;
+  const cumData = dates.map(d => {
+    cum += dateMap[d].income - dateMap[d].expense;
+    return cum;
+  });
+
+  const labels = dates.map(d => new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short'}));
+  const ctx = canvas.getContext('2d');
+
+  charts['cumulative'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels.length ? labels : ['—'],
+      datasets: [{
+        label: 'Keuntungan Kumulatif',
+        data: cumData.length ? cumData : [0],
+        borderColor: cssVar('--border'),
+        backgroundColor: document.body.classList.contains('dark-mode') ? 'rgba(134,239,172,0.28)' : 'rgba(124,255,107,0.45)',
+        fill: true,
+        tension: 0.25,
+        pointBackgroundColor: cssVar('--accent2'),
+        pointBorderColor: cssVar('--border'),
+        pointBorderWidth: 3,
+        pointRadius: 5,
+        borderWidth: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtRp(ctx.raw) } } },
+      scales: {
+        x: { grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(248,250,252,0.16)' : 'rgba(17,17,17,0.15)' }, ticks: { maxTicksLimit: 6 } },
+        y: { grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(248,250,252,0.16)' : 'rgba(17,17,17,0.15)' }, ticks: { callback: v => fmtRp(v) } }
+      }
+    }
+  });
+}
+
+function renderBar() {
+  const canvas = document.getElementById('barChart');
+  if (!canvas) return;
+
+  destroyChart('bar');
+  const tx = getFilteredTx().reverse();
+  const dateMap = {};
+
+  tx.forEach(t => {
+    const dateStr = t.dateTime || t.date;
+    if (!dateStr) return;
+    const dayKey = dateStr.slice(0, 10);
+    if (!dateMap[dayKey]) dateMap[dayKey] = { income: 0, expense: 0 };
+    if (t.type === 'income') dateMap[dayKey].income += Number(t.amount || 0);
+    else dateMap[dayKey].expense += Number(t.amount || 0);
+  });
+
+  const dates = Object.keys(dateMap).sort().slice(-14);
+  const labels = dates.map(d => new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short'}));
+  const ctx = canvas.getContext('2d');
+
+  charts['bar'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.length ? labels : ['—'],
+      datasets: [
+        { label: 'Pemasukan', data: dates.length ? dates.map(d=>dateMap[d].income) : [0], backgroundColor: cssVar('--accent'), borderColor: cssVar('--border'), borderWidth: 3, borderRadius: 8 },
+        { label: 'Pengeluaran', data: dates.length ? dates.map(d=>dateMap[d].expense) : [0], backgroundColor: cssVar('--danger'), borderColor: cssVar('--border'), borderWidth: 3, borderRadius: 8 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + fmtRp(ctx.raw) } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(248,250,252,0.16)' : 'rgba(17,17,17,0.15)' }, ticks: { callback: v => fmtRp(v) } }
+      }
+    }
+  });
+}
+
+function renderDonut() {
+  const canvas = document.getElementById('donutChart');
+  if (!canvas) return;
+
+  destroyChart('donut');
+  const catMap = {};
+
+  transactions.forEach(t => {
+    if (!catMap[t.cat]) catMap[t.cat] = 0;
+    catMap[t.cat] += Number(t.amount || 0);
+  });
+
+  const cats = Object.keys(catMap);
+  const vals = cats.map(c => catMap[c]);
+  const colors = [cssVar('--accent'), cssVar('--accent2'), cssVar('--accent3'), cssVar('--danger'), cssVar('--purple'), '#fef08a', '#fdba74', '#86efac', '#93c5fd'];
+  const ctx = canvas.getContext('2d');
+
+  charts['donut'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: cats.length ? cats : ['Belum ada data'],
+      datasets: [{
+        data: vals.length ? vals : [1],
+        backgroundColor: cats.length ? colors : ['#ffffff'],
+        borderColor: cssVar('--border'),
+        borderWidth: 4,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '58%',
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } },
+        tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmtRp(ctx.raw) } }
+      }
+    }
+  });
+}
+
+function renderJournalMood() {
+  const canvas = document.getElementById('journalMoodChart');
+  if (!canvas) return;
+
+  destroyChart('journalMood');
+  const moodOrder = ['😊','🔥','😐','😓','💪'];
+  const moodMap = {'😊':0,'🔥':0,'😐':0,'😓':0,'💪':0};
+
+  journals.forEach(j => {
+    moodMap[j.mood] = (moodMap[j.mood] || 0) + 1;
+  });
+
+  const ctx = canvas.getContext('2d');
+
+  charts['journalMood'] = new Chart(ctx, {
+    type: 'polarArea',
+    data: {
+      labels: moodOrder,
+      datasets: [{
+        data: moodOrder.map(m => moodMap[m] || 0),
+        backgroundColor: [cssVar('--accent'), cssVar('--danger'), '#cbd5e1', cssVar('--accent3'), cssVar('--accent2')],
+        borderColor: cssVar('--border'),
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.raw} entri` } }
+      },
+      scales: {
+        r: {
+          grid: { color: document.body.classList.contains('dark-mode') ? 'rgba(248,250,252,0.16)' : 'rgba(17,17,17,0.16)' },
+          ticks: { backdropColor: 'transparent', precision: 0 }
+        }
+      }
+    }
+  });
+}
+
+// ======= POPUPS =======
+function toggleProfilePopup(show) {
+  document.getElementById('profileOverlay').classList.toggle('show', show);
+}
+
+function handleProfileOverlay(e) {
+  if (e.target.id === 'profileOverlay') {
+    toggleProfilePopup(false);
+  }
+}
+
+const DOWNLOAD_POPUP_DISMISSED_KEY = 'grow_download_popup_dismissed';
+const DOWNLOAD_POPUP_CLICKED_KEY = 'grow_download_popup_clicked';
+
+function showDownloadPopup() {
+  const dismissed = localStorage.getItem(DOWNLOAD_POPUP_DISMISSED_KEY) === 'true';
+  if (dismissed) return;
+
+  const overlay = document.getElementById('downloadPopupOverlay');
+  if (!overlay) return;
+
+  overlay.classList.add('show');
+}
+
+function closeDownloadPopup() {
+  const overlay = document.getElementById('downloadPopupOverlay');
+  const permanent = document.getElementById('downloadPopupPermanent');
+
+  if (permanent && permanent.checked) {
+    localStorage.setItem(DOWNLOAD_POPUP_DISMISSED_KEY, 'true');
+  }
+
+  if (overlay) {
+    overlay.classList.remove('show');
+  }
+}
+
+function handleDownloadClick() {
+  localStorage.setItem(DOWNLOAD_POPUP_CLICKED_KEY, 'true');
+
+  const permanent = document.getElementById('downloadPopupPermanent');
+  if (permanent && permanent.checked) {
+    localStorage.setItem(DOWNLOAD_POPUP_DISMISSED_KEY, 'true');
+  }
+
+  const overlay = document.getElementById('downloadPopupOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+
+function resetDownloadPopup() {
+  localStorage.removeItem(DOWNLOAD_POPUP_DISMISSED_KEY);
+  showDownloadPopup();
+}
+
+// ======= START =======
+init();
+
+setInterval(() => {
+  const now = new Date();
+  const timeEl = document.getElementById('statusTime');
+  if (timeEl) {
+    timeEl.textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  }
+}, 10000);
+</script></body>
+</html>
