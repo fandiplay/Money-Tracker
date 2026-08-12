@@ -1729,6 +1729,8 @@
             <div class="lbl">Target</div>
           </div>
         </div>
+        <button class="ghost-btn" onclick="resetAllData()" style="margin-top:12px;color:var(--danger);border-color:var(--danger)"><i class="fa-solid fa-trash-can"></i> Reset / Hapus Semua History</button>
+        <div class="auth-status" style="margin-top:6px">Menghapus semua transaksi, jurnal, dan target dari perangkat &amp; Firebase (tidak bisa dibatalkan).</div>
       </div>
     </div>
   </div>
@@ -1772,7 +1774,7 @@ let isSyncing = false;
 let txVisibleCount = 10;
 let journalVisibleCount = 6;
 let voiceRecognition = null;
-let autoAddVoiceEntry = JSON.parse(localStorage.getItem('grow_auto_voice_add') || 'false');
+let autoAddVoiceEntry = JSON.parse(localStorage.getItem('grow_auto_voice_add') || 'true');
 
 const TX_LOAD_STEP = 10;
 const JOURNAL_LOAD_STEP = 6;
@@ -2497,6 +2499,60 @@ async function queueCloudSync() {
     }
   } finally {
     isSyncing = false;
+    renderSyncInfo();
+  }
+}
+
+// ======= RESET ALL DATA =======
+async function resetAllData() {
+  if (!confirm('Hapus SEMUA history (transaksi, jurnal, dan target) dari perangkat dan Firebase?\n\nTindakan ini tidak bisa dibatalkan!')) return;
+  if (!confirm('Yakin? Semua data cloud akan hilang permanen.')) return;
+
+  transactions = [];
+  journals = [];
+  goalValue = 0;
+  saveDataLocal();
+  document.getElementById('goalInput').value = '';
+  resetVisibleCounts();
+  renderAll();
+  renderCharts();
+
+  if (firebaseReady && currentUser && db) {
+    try {
+      setLoading(true, 'Menghapus history dari Firebase...');
+      const profileRef = db.collection('grow_users').doc(currentUser.uid);
+
+      const [txSnap, jnSnap] = await Promise.all([
+        profileRef.collection('transactions').get(),
+        profileRef.collection('journals').get()
+      ]);
+
+      // Hapus per batch (limit Firestore 500 write/batch)
+      const allDocs = [...txSnap.docs, ...jnSnap.docs];
+      for (let i = 0; i < allDocs.length; i += 400) {
+        const batch = db.batch();
+        allDocs.slice(i, i + 400).forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+      }
+
+      await profileRef.set({
+        email: currentUser.email || '',
+        goalValue: 0,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      showToast('🧹 History Firebase berhasil dihapus');
+      setSyncStatus('Semua history telah dihapus dari cloud.');
+    } catch (err) {
+      console.error(err);
+      showToast('⚠️ Gagal menghapus data cloud');
+      setSyncStatus('Gagal menghapus data cloud. Coba lagi.');
+    } finally {
+      setLoading(false);
+      renderSyncInfo();
+    }
+  } else {
+    showToast('🧹 History lokal dihapus');
     renderSyncInfo();
   }
 }
