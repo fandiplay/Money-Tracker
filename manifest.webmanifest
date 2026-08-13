@@ -1,6 +1,6 @@
 {
-  "name": "AdvoGrow - Cash Tracker & Mood Journal",
-  "short_name": "AdvoGrow",
+  "name": "Money Talk - Cash Tracker & Mood Journal",
+  "short_name": "Money Talk",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
